@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Орбита — путешествие по космосу</title>
+<meta name="description" content="Интерактивный сайт о космосе: планеты, история освоения и интересные факты.">
+<style>
+:root{--bg:#05060f;--text:#eef0ff;--muted:#a5abd1;--a:#7c5cff;--b:#2fd4ff;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+#stars{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+a{color:inherit;text-decoration:none}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(5,6,15,.6);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:.2em}
+nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+nav a:hover{color:var(--text)}
+.btn{display:inline-block;padding:11px 22px;border-radius:99px;font-weight:600;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(124,92,255,.4)}
+.primary{background:linear-gradient(120deg,var(--a),var(--b));border:0;color:#fff}
+header .btn{padding:7px 16px;font-size:14px}
+section{overflow:clip;max-width:1080px;margin:0 auto;padding:90px 16px 30px}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:30px}
+h1{font-size:clamp(36px,7vw,72px);line-height:1.05;margin-bottom:18px}
+h1 span{background:linear-gradient(100deg,var(--b),var(--a),#ff7ac8,var(--b));background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 8s linear infinite}
+h2{font-size:clamp(28px,5vw,42px);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:28px;max-width:540px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+@keyframes shine{to{background-position:300%}}
+.planet-wrap{position:relative;aspect-ratio:1;width:min(100%,380px);margin:auto;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-16px)}}
+.earth{position:absolute;inset:18%;border-radius:50%;overflow:hidden;background:#1769c9;box-shadow:0 0 60px rgba(47,212,255,.55)}
+.earth svg{position:absolute;top:0;left:0;height:100%;width:200%;animation:spin-map 18s linear infinite}
+@keyframes spin-map{to{transform:translateX(-50%)}}
+.earth::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset -40px -20px 60px rgba(0,0,0,.75),inset 8px 8px 24px rgba(190,240,255,.5)}
+.moon-orbit{position:absolute;inset:2%;border:1px dashed var(--line);border-radius:50%;animation:rot 14s linear infinite}
+.moon-orbit i{position:absolute;top:-14px;left:calc(50% - 14px);width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#8a8fa8)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.solar{width:100%;max-width:680px;aspect-ratio:1;margin:24px auto;display:block;touch-action:manipulation}
+.info{max-width:680px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;min-height:170px}
+.info h3{font-size:24px}
+.info dl{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin-top:10px;font-size:14px}
+.info dt{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
+.chips button{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:7px 14px;cursor:pointer;font:inherit;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--a);border-color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-6px);border-color:var(--b)}
+.card b{display:block;font-size:32px;background:linear-gradient(120deg,var(--b),var(--a));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card p{color:var(--muted);font-size:15px}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s,transform .7s}
+.reveal.show{opacity:1;transform:none}
+.cta{text-align:center}
+.cta .sub{margin-inline:auto}
+button.btn{background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+button.btn.primary{background:linear-gradient(120deg,var(--a),var(--b));color:#fff}
+input{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:11px 18px;font:inherit;min-width:0;flex:1}
+#wout dd{text-align:right}
+.answers{display:grid;gap:10px;margin:16px 0}
+.answers button{text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font:inherit;cursor:pointer}
+.answers .ok{background:#17623f}.answers .no{background:#7a2437}
+#up{position:fixed;right:16px;bottom:16px;z-index:6;padding:10px 17px;display:none}
+#toast{position:fixed;left:16px;right:16px;bottom:74px;max-width:520px;margin:auto;z-index:7;background:#15172e;border:1px solid var(--b);border-radius:16px;padding:14px 18px;text-align:center;opacity:0;pointer-events:none;transition:opacity .3s}
+#toast.show{opacity:1}
+footer{text-align:center;color:var(--muted);padding:40px 16px;font-size:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:90px;text-align:center}.actions{justify-content:center}nav{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<header>
+  <a class="logo" href="#top">ОРБИТА</a>
+  <nav><a href="#planets">Планеты</a><a href="#history">История</a><a href="#facts">Факты</a><a href="#know">Энциклопедия</a><a href="#weight">Ваш вес</a><a href="#quiz">Викторина</a></nav>
+  <a class="btn primary tg" target="_blank" rel="noopener">Telegram</a>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div>
+    <h1>Космос <span>ближе, чем кажется</span></h1>
+    <p class="sub">Путешествие от Земли до Нептуна: живая Солнечная система, главные даты и удивительные факты.</p>
+    <div class="actions">
+      <a class="btn primary" href="#planets">Начать полёт</a>
+      <a class="btn" href="#know">Энциклопедия</a>
+      <a class="btn" href="#quiz">Викторина</a>
+      <button class="btn" id="random">Случайный факт</button>
+      <a class="btn tg" target="_blank" rel="noopener">Наш Telegram</a>
+    </div>
+  </div>
+  <div class="planet-wrap" aria-hidden="true">
+    <div class="moon-orbit"><i></i></div>
+    <div class="earth">
+      <svg viewBox="0 0 400 200" preserveAspectRatio="none">
+        <g id="land" fill="#3fbf6f">
+          <path d="M20 40q30-25 60-5t20 35q-25 5-30 30t-25 0q5-30-25-60z"/>
+          <path d="M90 115q30-5 35 20t-25 45q-15-25-10-65z"/>
+          <path d="M130 35q35-15 55 10t-15 25q10 45-15 60q-25-20-20-50q-25-15-5-45z"/>
+        </g>
+        <use href="#land" x="200"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="planets">
+  <h2>Солнечная система</h2>
+  <p class="sub">Нажмите на планету или выберите её из списка. Размеры и скорости на схеме условные.</p>
+  <div class="chips" id="chips"></div>
+  <div class="chips"><button id="prev">← Назад</button><button id="pause">⏸ Пауза</button><button id="fast">Скорость ×1</button><button id="next">Вперёд →</button></div>
+  <canvas class="solar" id="solar" aria-label="Схема движения планет вокруг Солнца"></canvas>
+  <div class="info" id="info" aria-live="polite"></div>
+</section>
+
+<section id="history">
+  <h2>Шаги в космос</h2>
+  <div class="grid">
+    <article class="card reveal"><b>1957</b><h3>Спутник-1</h3><p>Первый искусственный спутник Земли, запущен СССР.</p></article>
+    <article class="card reveal"><b>1961</b><h3>Юрий Гагарин</h3><p>Первый полёт человека в космос, 12 апреля.</p></article>
+    <article class="card reveal"><b>1969</b><h3>Аполлон-11</h3><p>Первые люди на Луне: Армстронг и Олдрин.</p></article>
+    <article class="card reveal"><b>1990</b><h3>Хаббл</h3><p>Орбитальный телескоп, изменивший взгляд на Вселенную.</p></article>
+    <article class="card reveal"><b>1998</b><h3>МКС</h3><p>На орбиту выведен первый модуль станции.</p></article>
+    <article class="card reveal"><b>2021</b><h3>Джеймс Уэбб</h3><p>Запущен крупнейший на тот момент космический телескоп.</p></article>
+  </div>
+</section>
+
+<section id="facts">
+  <h2>Факты в цифрах</h2>
+  <div class="grid">
+    <article class="card reveal"><b data-n="13.8">0</b><p>миллиарда лет — примерный возраст Вселенной.</p></article>
+    <article class="card reveal"><b data-n="8.3">0</b><p>минуты идёт свет от Солнца до Земли.</p></article>
+    <article class="card reveal"><b data-n="243">0</b><p>земных суток длится один оборот Венеры вокруг оси — дольше её года.</p></article>
+  </div>
+</section>
+
+<section id="know">
+  <h2>Энциклопедия</h2>
+  <p class="sub">Выберите тему.</p>
+  <div class="chips" id="tabs"></div>
+  <div class="grid" id="topic"></div>
+</section>
+
+<section id="weight">
+  <h2>Ваш вес на других планетах</h2>
+  <p class="sub">Введите свой вес на Земле — покажем, сколько показали бы весы.</p>
+  <form class="info" id="wform">
+    <div class="actions"><input id="kg" type="number" min="1" max="500" step="0.1" required placeholder="Вес, кг" aria-label="Вес в килограммах"><button class="btn primary">Посчитать</button></div>
+    <dl id="wout"></dl>
+  </form>
+</section>
+
+<section id="quiz">
+  <h2>Викторина</h2>
+  <p class="sub">Проверьте, что запомнили.</p>
+  <div class="info" id="qbox" aria-live="polite"></div>
+</section>
+
+<section class="cta reveal">
+  <h2>Летим вместе</h2>
+  <p class="sub">Новости о космосе и интересные факты в нашем Telegram.</p>
+  <a class="btn primary tg" target="_blank" rel="noopener">Подписаться</a>
+</section>
+</main>
+<button id="up" class="btn primary" aria-label="Наверх">↑</button>
+<div id="toast" role="status"></div>
+<footer><button class="btn" id="share">Поделиться сайтом</button><br><br>© <span id="year"></span> Орбита</footer>
+
+<script>
+// ▼▼▼ Впишите имя своего канала без @ ▼▼▼
+const TELEGRAM = 'your_channel';
+// ▲▲▲
+
+document.querySelectorAll('.tg').forEach(a => a.href = 'https://t.me/' + TELEGRAM);
+document.getElementById('year').textContent = new Date().getFullYear();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function fit(canvas){
+  const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = r.width * d; canvas.height = r.height * d;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(d,0,0,d,0,0);
+  return {ctx, w:r.width, h:r.height};
+}
+
+// Звёзды и кометы
+const sky = document.getElementById('stars');
+let S, stars = [], comet = null;
+function initSky(){
+  S = fit(sky);
+  stars = Array.from({length: Math.min(260, S.w*S.h/4000|0)}, () => ({
+    x:Math.random()*S.w, y:Math.random()*S.h, r:Math.random()*1.4+.3, p:Math.random()*6.3
+  }));
+}
+function drawSky(t){
+  const {ctx,w,h} = S;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle = '#fff';
+  for(const s of stars){
+    const y = ((s.y - scrollY*s.r*.08) % h + h) % h;
+    ctx.globalAlpha = .55 + .45*Math.sin(t/700 + s.p);
+    ctx.beginPath(); ctx.arc(s.x,y,s.r,0,7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if(!comet && !calm && Math.random() < .006) comet = {x:Math.random()*w+100, y:Math.random()*h*.4, life:1};
+  if(comet){
+    const g = ctx.createLinearGradient(comet.x,comet.y,comet.x+90,comet.y-45);
+    g.addColorStop(0,'rgba(255,255,255,'+comet.life+')'); g.addColorStop(1,'transparent');
+    ctx.strokeStyle = g; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(comet.x,comet.y); ctx.lineTo(comet.x+90,comet.y-45); ctx.stroke();
+    comet.x -= 9; comet.y += 4.5; comet.life -= .014;
+    if(comet.life <= 0) comet = null;
+  }
+}
+
+// Солнечная система: имя, цвет, размер, расстояние (млн км), год, диаметр (км), описание
+const planets = [
+ ['Меркурий','#b7aca0',3,'57,9','88 суток','4 879','Самая маленькая планета и ближайшая к Солнцу.'],
+ ['Венера','#e8b862',5,'108,2','225 суток','12 104','Самая горячая планета из-за мощного парникового эффекта.'],
+ ['Земля','#3aa0ff',5.5,'149,6','365 суток','12 756','Наш дом — единственная известная планета с жизнью.'],
+ ['Марс','#e0623f',4,'227,9','687 суток','6 792','Красная планета с вулканом Олимп, высочайшим в Солнечной системе.'],
+ ['Юпитер','#d9a877',11,'778,5','11,9 года','142 984','Крупнейшая планета. Большое красное пятно — гигантский шторм.'],
+ ['Сатурн','#ecd59a',9.5,'1 432','29,5 года','120 536','Знаменит яркими кольцами изо льда и камней.'],
+ ['Уран','#7fe0e0',7.5,'2 867','84 года','51 118','Вращается, почти лёжа на боку.'],
+ ['Нептун','#4a6cff',7.3,'4 515','165 лет','49 528','Самая дальняя планета, мир сильнейших ветров.']
+].map((p,i) => ({name:p[0],color:p[1],size:p[2],dist:p[3],year:p[4],diam:p[5],text:p[6],angle:i*2.1,speed:.012/Math.pow(i+1,.85),x:0,y:0}));
+
+const solar = document.getElementById('solar');
+let paused = false, rate = 1;
+let P, selected = 2;
+const chips = document.getElementById('chips');
+planets.forEach((p,i) => {
+  const b = document.createElement('button');
+  b.textContent = p.name; b.onclick = () => select(i);
+  chips.appendChild(b);
+});
+function select(i){
+  selected = i; const p = planets[i];
+  [...chips.children].forEach((b,j) => b.setAttribute('aria-pressed', i===j));
+  document.getElementById('info').innerHTML =
+    `<h3>${p.name}</h3><p>${p.text}</p><dl><dt>От Солнца</dt><dd>${p.dist} млн км</dd><dt>Год длится</dt><dd>${p.year}</dd><dt>Диаметр</dt><dd>${p.diam} км</dd></dl>`;
+  if(calm) drawSolar();
+}
+function drawSolar(){
+  const {ctx,w} = P, c = w/2, k = w/680;
+  ctx.clearRect(0,0,w,w);
+  const glow = ctx.createRadialGradient(c,c,0,c,c,44*k);
+  glow.addColorStop(0,'#fff6c2'); glow.addColorStop(.4,'#ffb02e'); glow.addColorStop(1,'transparent');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c,c,44*k,0,7); ctx.fill();
+  planets.forEach((p,i) => {
+    const R = (58 + i*37)*k, r = Math.max(p.size*k*1.3, 2.5);
+    ctx.strokeStyle = i===selected ? 'rgba(47,212,255,.6)' : 'rgba(255,255,255,.12)';
+    ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(c,c,R,0,7); ctx.stroke();
+    if(!calm && !paused) p.angle += p.speed * rate;
+    p.x = c + Math.cos(p.angle)*R; p.y = c + Math.sin(p.angle)*R;
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,7); ctx.fill();
+    if(i===5){ ctx.strokeStyle = p.color; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(p.x,p.y,r*2,r*.7,-.4,0,7); ctx.stroke(); }
+    if(i===selected){ ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(p.x,p.y,r+5,0,7); ctx.stroke(); }
+  });
+}
+solar.addEventListener('click', e => {
+  const b = solar.getBoundingClientRect(), x = e.clientX-b.left, y = e.clientY-b.top;
+  let best = -1, min = 30;
+  planets.forEach((p,i) => { const d = Math.hypot(p.x-x,p.y-y); if(d<min){min=d;best=i;} });
+  if(best >= 0) select(best);
+});
+
+// Появление блоков и счётчики
+function count(el){
+  const n = +el.dataset.n, digits = Number.isInteger(n) ? 0 : 1, start = performance.now();
+  (function step(now){
+    const k = calm ? 1 : Math.min(Math.max((now-start)/1400, 0), 1);
+    el.textContent = (n*k).toFixed(digits).replace('.', ',');
+    if(k < 1) requestAnimationFrame(step);
+  })(start);
+}
+const io = new IntersectionObserver(list => list.forEach(e => {
+  if(!e.isIntersecting) return;
+  e.target.classList.add('show');
+  const n = e.target.querySelector('[data-n]'); if(n) count(n);
+  io.unobserve(e.target);
+}), {threshold:.15});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const TOPICS = {"Звёзды": [["Солнце", "Жёлтый карлик возрастом около 4,6 млрд лет. В нём сосредоточено около 99,86% массы Солнечной системы."], ["Рождение звёзд", "Звёзды появляются в туманностях: облака газа и пыли сжимаются под собственной гравитацией."], ["Сверхновые", "Массивные звёзды в конце жизни взрываются и разбрасывают тяжёлые элементы по космосу."], ["Нейтронные звёзды", "При диаметре около 20 км такая звезда тяжелее Солнца."]], "Галактики": [["Млечный Путь", "Наша галактика содержит сотни миллиардов звёзд."], ["Андромеда", "Крупная соседняя галактика примерно в 2,5 млн световых лет от нас."], ["Формы галактик", "Основные типы: спиральные, эллиптические и неправильные."], ["Расширение Вселенной", "Далёкие галактики удаляются от нас, и чем дальше, тем быстрее."]], "Чёрные дыры": [["Что это", "Область, гравитация которой не выпускает даже свет."], ["Горизонт событий", "Граница, из-за которой нельзя вернуться."], ["Стрелец A*", "Сверхмассивная чёрная дыра в центре Млечного Пути, около 4 млн масс Солнца."], ["Первое изображение", "В 2019 году показали снимок тени чёрной дыры в галактике M87."]], "Малые тела": [["Астероиды", "Каменные и металлические тела. Многие находятся в поясе между Марсом и Юпитером."], ["Кометы", "Изо льда и пыли. У Солнца у них появляются длинные хвосты."], ["Метеоры", "«Падающие звёзды» — это вспышки частиц, сгорающих в атмосфере."], ["Плутон", "С 2006 года считается карликовой планетой."]], "Космонавтика": [["Терешкова", "В 1963 году стала первой женщиной в космосе."], ["Леонов", "В 1965 году первым вышел в открытый космос."], ["Вояджер-1", "Запущен в 1977 году и уже вышел в межзвёздное пространство."], ["Скорость МКС", "Около 7,7 км/с: один виток вокруг Земли примерно за полтора часа."]]};
+const $ = id => document.getElementById(id);
+const tabs = $('tabs');
+function openTopic(name){
+  [...tabs.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === name));
+  $('topic').innerHTML = TOPICS[name].map(([t,d]) => `<article class="card"><h3>${t}</h3><p>${d}</p></article>`).join('');
+}
+Object.keys(TOPICS).forEach(name => {
+  const b = document.createElement('button');
+  b.textContent = name; b.onclick = () => openTopic(name); tabs.appendChild(b);
+});
+openTopic('Звёзды');
+
+// Сообщения, случайный факт, «поделиться»
+let toastTimer;
+function toast(text){
+  const t = $('toast'); t.textContent = text; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 4500);
+}
+const facts = Object.values(TOPICS).flat();
+$('random').onclick = () => { const [t,d] = facts[Math.random()*facts.length|0]; toast(t + ': ' + d); };
+$('share').onclick = async () => {
+  try{
+    if(navigator.share) await navigator.share({title:document.title, url:location.href});
+    else { await navigator.clipboard.writeText(location.href); toast('Ссылка скопирована'); }
+  }catch(e){ if(e.name !== 'AbortError') toast('Скопируйте ссылку из адресной строки'); }
+};
+$('up').onclick = () => scrollTo({top:0});
+addEventListener('scroll', () => $('up').style.display = scrollY > 600 ? 'block' : 'none');
+
+// Управление схемой
+$('prev').onclick = () => select((selected + 7) % 8);
+$('next').onclick = () => select((selected + 1) % 8);
+$('pause').onclick = e => { paused = !paused; e.target.textContent = paused ? '▶ Пуск' : '⏸ Пауза'; };
+$('fast').onclick = e => { rate = rate === 1 ? 3 : rate === 3 ? 10 : 1; e.target.textContent = 'Скорость ×' + rate; };
+
+// Калькулятор веса (сила тяжести относительно земной)
+const G = [['Луна',.165],['Меркурий',.38],['Венера',.9],['Марс',.38],['Юпитер',2.53],['Сатурн',1.07],['Уран',.89],['Нептун',1.14]];
+$('wform').onsubmit = e => {
+  e.preventDefault();
+  const kg = +$('kg').value;
+  $('wout').innerHTML = G.map(([n,g]) => `<dt>${n}</dt><dd>≈ ${(kg*g).toFixed(1).replace('.', ',')} кг</dd>`).join('');
+};
+
+// Викторина: вопрос, варианты, номер верного
+const Q = [
+  ['Какая планета самая большая?', ['Сатурн','Юпитер','Нептун'], 1],
+  ['Кто первым полетел в космос?', ['Юрий Гагарин','Нил Армстронг','Алексей Леонов'], 0],
+  ['Какая планета самая горячая?', ['Меркурий','Марс','Венера'], 2],
+  ['Как называется наша галактика?', ['Андромеда','Млечный Путь','Треугольник'], 1],
+  ['Сколько примерно идёт свет от Солнца до Земли?', ['8 секунд','8 минут','8 часов'], 1],
+  ['В каком году люди впервые высадились на Луну?', ['1969','1961','1975'], 0]
+];
+let qi = 0, score = 0;
+function ask(){
+  const box = $('qbox');
+  if(qi === Q.length){
+    box.innerHTML = `<h3>Ваш результат: ${score} из ${Q.length}</h3><br><button class="btn primary">Пройти ещё раз</button>`;
+    box.querySelector('button').onclick = () => { qi = score = 0; ask(); };
+    return;
+  }
+  const [q, options, right] = Q[qi];
+  box.innerHTML = `<p>Вопрос ${qi+1} из ${Q.length}</p><h3>${q}</h3><div class="answers">${options.map(o => `<button>${o}</button>`).join('')}</div><button class="btn primary" hidden>Дальше</button>`;
+  const list = [...box.querySelectorAll('.answers button')], next = box.querySelector('.btn');
+  list.forEach((b,i) => b.onclick = () => {
+    list.forEach(x => x.disabled = true);
+    list[right].classList.add('ok'); list[right].textContent += ' ✓';
+    if(i === right) score++; else { b.classList.add('no'); b.textContent += ' ✗'; }
+    next.hidden = false;
+  });
+  next.onclick = () => { qi++; ask(); };
+}
+ask();
+
+function resize(){ initSky(); P = fit(solar); drawSky(0); drawSolar(); }
+let lastW = innerWidth;
+addEventListener('resize', () => { if(innerWidth !== lastW){ lastW = innerWidth; resize(); } });
+resize(); select(selected);
+if(calm) addEventListener('scroll', () => drawSky(0));
+else (function loop(t){ drawSky(t||0); drawSolar(); requestAnimationFrame(loop); })();
+</script>
+</body>
+</html>
